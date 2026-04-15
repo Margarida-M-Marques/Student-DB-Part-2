@@ -1,0 +1,141 @@
+echo hello SQL
+psql --username=freecodecamp --dbname=postgres
+sudo service postgresql start - usar quando da erro ao conectar
+\l - listar as BD
+
+psql -U postgres < students.sql - fazer rebuild da BD porque ela nao aparecia na lista,
+e tenho as configuracoes da mesma no ficheiro students.sql
+
+\c students
+\d
+\d students
+SELECT * FROM students;
+SELECT * FROM courses;
+SELECT * FROM majors;
+SELECT * FROM majors_courses;
+
+touch student_info.sh
+chmod +x student_info.sh
+#!/bin/bash - no ficheiro
+./student_info.sh
+
+SELECT first_name FROM students;
+SELECT first_name, last_name, gpa FROM students;
+SELECT first_name, last_name, gpa FROM students WHERE gpa < 2.5;
+SELECT first_name, last_name, gpa FROM students WHERE gpa >= 3.8;
+SELECT first_name, last_name, gpa FROM students WHERE gpa != 4.0;
+
+SELECT * FROM majors WHERE major='Game Design';
+SELECT * FROM majors WHERE major!='Game Design'; - diferentes de 
+SELECT * FROM majors WHERE major>'Game Design'; - vem depois por ordem alfabética.
+SELECT * FROM majors WHERE major>='Game Design'; - o proprio e os que - vem depois por ordem alfabética.
+SELECT * FROM majors WHERE major >= 'G'; - resultados que começam por G ou depois
+SELECT * FROM majors WHERE major < 'G';
+
+SELECT * FROM students WHERE last_name < 'M';
+SELECT * FROM students WHERE last_name < 'M' OR GPA=3.9;
+SELECT * FROM students WHERE last_name < 'M' AND GPA=3.9;
+SELECT * FROM students WHERE last_name < 'M' AND GPA=3.9 OR GPA<2.3;
+SELECT * FROM students WHERE last_name < 'M' AND (GPA=3.9 OR GPA<2.3);
+
+SELECT * FROM courses WHERE course LIKE '_lgorithms'; - Um sublinhado (_) num padrão irá devolver linhas que contenham qualquer caractere nessa posição. correspondeu apenas às linhas que continham exatamente um caractere, seguido de lgorithms.
+SELECT * FROM courses WHERE course LIKE '%lgorithms'; - % significa que pode estar la qualquer coisa. para encontrar nomes comecados por W, usamos W%
+SELECT * FROM courses WHERE course LIKE 'Web%';
+SELECT * FROM courses WHERE course LIKE '_e%';
+SELECT * FROM courses WHERE course LIKE '% %'; - que tem um espaco no nome (pode ter qualquer coisa antes e depois)
+SELECT * FROM courses WHERE course NOT LIKE '% %'; - nao tem espaco no nome
+SELECT * FROM courses WHERE course LIKE '%A%';
+SELECT * FROM courses WHERE course ILIKE '%A%'; - ILIKE ignora maiúsculas e minúsculas ao fazer a correspondência.
+SELECT * FROM courses WHERE course NOT ILIKE '%A%'; - nao contem a nem A
+SELECT * FROM courses WHERE course NOT ILIKE '%A%' AND course LIKE '% %'; - nao tem A ou a e tem espaço
+
+SELECT * FROM students WHERE gpa IS NULL;
+SELECT * FROM students WHERE gpa IS NOT NULL;
+SELECT * FROM students WHERE major_id IS NULL;
+SELECT * FROM students WHERE major_id IS NULL AND gpa IS NOT NULL;
+SELECT * FROM students WHERE major_id IS NULL AND gpa IS NULL;
+
+SELECT * FROM students ORDER BY gpa; - ordena em ordem ascendente por default
+SELECT * FROM students ORDER BY gpa DESC; - em ordem descendente
+SELECT * FROM students ORDER BY gpa DESC, first_name; - ordena primeiro por gpa (maior para menor) e depois por nome em ordem alfabetica (menor para maior)
+SELECT * FROM students ORDER BY gpa DESC, first_name LIMIT 10; - mostra só os 10 primeiros
+
+SELECT * FROM students WHERE gpa IS NOT NULL ORDER BY gpa DESC, first_name LIMIT 10;
+
+SELECT MIN(gpa) FROM students; - encontra o valor mais pequeno da coluna gpa
+SELECT MAX(gpa) FROM students; - encontra o valor maior da coluna pga
+SELECT SUM(major_id) FROM students; - soma todos os valores da coluna major_id
+SELECT AVG(major_id) FROM students; - media de todos os valores da coluna major_id
+SELECT CEIL(AVG(major_id)) FROM students; - arredonda para cima a media de todos os valores da coluna major_id
+SELECT ROUND(AVG(major_id)) FROM students; - arredonda para o inteiro mais proximo a media de todos os valores da coluna major_id
+SELECT ROUND(AVG(major_id), 5) FROM students; - arredondar com 5 casas decimais
+SELECT COUNT(*) FROM majors; - conta todas as linhas de majors
+SELECT COUNT(major_id) FROM students; - nao conta os em que major_id é null
+SELECT DISTINCT(major_id) FROM students; - mostra apenas valores unicos
+SELECT major_id FROM students GROUP BY major_id; - mostra os valores unicos de major_id na tabela students. Com group by posso usar MIN, MAX, COUNT,...
+SELECT COUNT(*) FROM students GROUP BY major_id; - mostra o numero de estudantes que estao em cada major
+SELECT major_id, COUNT(*) FROM students GROUP BY major_id;
+SELECT major_id, MIN(gpa) FROM students GROUP BY major_id;
+SELECT major_id, MIN(gpa), MAX(gpa) FROM students GROUP BY major_id;
+SELECT major_id, MIN(gpa), MAX(gpa) FROM students GROUP BY major_id HAVING MAX(gpa) = 4.0;
+SELECT major_id, MIN(gpa) AS min_gpa, MAX(gpa) FROM students GROUP BY major_id HAVING MAX(gpa) = 4.0; - usar AS para renomear a coluna
+SELECT major_id, MIN(gpa) AS min_gpa, MAX(gpa) AS max_gpa FROM students GROUP BY major_id HAVING MAX(gpa) = 4.0;
+SELECT major_id, COUNT(*) AS number_of_students FROM students GROUP BY major_id;
+SELECT major_id, COUNT(*) AS number_of_students FROM students GROUP BY major_id HAVING COUNT(*) < 8;
+
+SELECT * FROM <table_1> FULL JOIN <table_2> ON <table_1>.<foreign_key_column> = <table_2>.<foreign_key_column>; - fazer JOIN de duas tabelas
+SELECT * FROM students FULL JOIN majors ON students.major_id = majors.major_id; - FULL JOIN incluira todas as linhas de ambas as tabelas, independentemente de existir ou não uma linha que utilize essa chave estrangeira na outra tabela
+
+SELECT * FROM students LEFT JOIN majors ON students.major_id = majors.major_id; - A tabela de students é a tabela da esquerda (esta do lado esquerdo do JOIN), a tabela de majors é a tabela da direita. 
+LEFT JOIN devolve todas as linhas da tabela da esquerda, mas apenas as linhas da tabela da direita que estão ligadas à tabela da esquerda. Todos os alunos foram devolvidos, mas os cursos sem alunos não foram.
+
+SELECT * FROM students RIGHT JOIN majors ON students.major_id = majors.major_id; - mostra todos as linhas da tabela da direita (majors) mas apenas as linhas da tabela de esquerda (students) que estao associados a um major.
+A tabela da esquerda é a que esta do lado esquerdo de RIGHT JOIN
+
+SELECT * FROM students INNER JOIN majors ON students.major_id = majors.major_id; - apenas mostra students que estao associados a um major e majors que tem students.
+Apenas devolve as linhas que possuíam um valor na coluna de chave estrangeira (major_id) da tabela oposta.
+
+SELECT * FROM majors LEFT JOIN students ON majors.major_id = students.major_id;
+
+SELECT * FROM students INNER JOIN majors ON students.major_id = majors.major_id;
+
+SELECT * FROM majors RIGHT JOIN students ON majors.major_id = students.major_id; - mostra todos os students mas apenas os majors em que um student esta associado
+
+SELECT * FROM majors FULL JOIN students ON majors.major_id = students.major_id;
+
+SELECT major FROM majors INNER JOIN students ON majors.major_id = students.major_id; - lista de majors que os students tem
+
+SELECT DISTINCT(major) FROM majors INNER JOIN students ON majors.major_id = students.major_id;
+
+SELECT * FROM students RIGHT JOIN majors ON students.major_id = majors.major_id;
+SELECT * FROM students RIGHT JOIN majors ON students.major_id = majors.major_id WHERE student_id IS NULL;
+SELECT major FROM students RIGHT JOIN majors ON students.major_id = majors.major_id WHERE student_id IS NULL; - mostra os majors que nao tem nenhum aluno
+
+SELECT * FROM students LEFT JOIN majors ON students.major_id = majors.major_id;
+SELECT * FROM students LEFT JOIN majors ON students.major_id = majors.major_id WHERE major='Data Science' OR gpa>=3.8;
+
+SELECT first_name, last_name, major, gpa FROM students LEFT JOIN majors ON students.major_id = majors.major_id WHERE major='Data Science' OR gpa>=3.8;
+
+SELECT * FROM students FULL JOIN majors ON students.major_id = majors.major_id;
+SELECT * FROM students FULL JOIN majors ON students.major_id = majors.major_id WHERE first_name LIKE '%ri%' OR major LIKE '%ri%';
+SELECT first_name, major FROM students FULL JOIN majors ON students.major_id = majors.major_id WHERE first_name LIKE '%ri%' OR major LIKE '%ri%';
+
+SELECT students.major_id FROM students FULL JOIN majors ON students.major_id = majors.major_id; - apenas da a coluna major_id da tabela students
+se tentasse usar major_id apenas iria dar erro porque ao fazer o join das tabelas, fico com duas colunas de major_id
+
+SELECT * FROM <table> AS <new_name>; - renomear uma tabela
+SELECT students.major_id FROM students FULL JOIN majors AS m ON students.major_id = m.major_id;
+SELECT s.major_id FROM students AS s FULL JOIN majors AS m ON s.major_id = m.major_id;
+
+SELECT * FROM <table_1> FULL JOIN <table_2> USING(<column>); - USING é usado para juntar tabelas se a coluna da foreign key
+tiver o mesmo nome em ambas as tabelas
+
+SELECT * FROM students FULL JOIN majors USING(major_id); - as duas colunas major_id transformaram-se numa 
+SELECT * FROM <table_1> FULL JOIN <table_2> USING(<column>) FULL JOIN <table_3> USING(<column>) - unir 3 tabelas 
+SELECT * FROM students FULL JOIN majors USING(major_id) FULL JOIN majors_courses USING(major_id);
+SELECT * FROM students FULL JOIN majors USING(major_id) FULL JOIN majors_courses USING(major_id) FULL JOIN courses USING(course_id);
+
+
+SELECT DISTINCT(course) FROM courses FULL JOIN students ON students.major_id = majors.major_id WHERE student_id IS NULL OR (first_name='Obie' AND last_name='Hilpert') ORDER BY major DESC")"
+
+SELECT course FROM courses FULL JOIN majors_courses USING(course_id) FULL JOIN students USING(major_id) GROUP BY course HAVING COUNT(student_id) = 1 ORDER BY course;
